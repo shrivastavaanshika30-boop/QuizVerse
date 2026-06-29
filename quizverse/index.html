@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizVerse – Test Your Knowledge</title>
+<style>
+  :root {
+    --primary: #6C63FF;
+    --primary-dark: #5A52D5;
+    --primary-light: #EDE9FF;
+    --accent: #FF6B6B;
+    --accent2: #4ECDC4;
+    --accent3: #FFE66D;
+    --success: #51CF66;
+    --danger: #FF6B6B;
+    --warning: #FCC419;
+    --bg: #F0F2FF;
+    --surface: #FFFFFF;
+    --surface2: #F7F8FF;
+    --text: #1A1A2E;
+    --text2: #4A4A6A;
+    --text3: #8888AA;
+    --border: rgba(108,99,255,0.15);
+    --shadow: 0 4px 24px rgba(108,99,255,0.10);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  [data-theme="dark"] {
+    --bg: #0F0F1A;
+    --surface: #1A1A2E;
+    --surface2: #16162A;
+    --text: #F0F0FF;
+    --text2: #AAAACC;
+    --text3: #6666AA;
+    --border: rgba(108,99,255,0.25);
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --primary-light: #2A254A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+  a { text-decoration: none; color: var(--primary); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+  /* PAGES */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .nav-logo-icon { width: 36px; height: 36px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 800; }
+  .nav-logo-text { font-size: 1.3rem; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .nav-links { display: flex; gap: 0.5rem; align-items: center; }
+  .nav-btn { padding: 8px 16px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; background: transparent; color: var(--text2); }
+  .nav-btn:hover { background: var(--primary-light); color: var(--primary); }
+  .nav-btn.active { background: var(--primary-light); color: var(--primary); }
+  .nav-btn.primary { background: var(--primary); color: white; }
+  .nav-btn.primary:hover { background: var(--primary-dark); }
+  .theme-toggle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.2s; }
+  .theme-toggle:hover { background: var(--primary-light); }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, #6C63FF 0%, #A855F7 50%, #EC4899 100%); color: white; padding: 80px 2rem 100px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+  .hero-badge { display: inline-block; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; padding: 6px 18px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.1; margin-bottom: 1rem; }
+  .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto 2rem; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: var(--radius); border: none; cursor: pointer; font-size: 1rem; font-weight: 700; transition: all 0.2s; }
+  .btn-white { background: white; color: var(--primary); }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .btn-outline { background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.5); color: white; backdrop-filter: blur(5px); }
+  .btn-outline:hover { background: rgba(255,255,255,0.25); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-danger { background: var(--danger); color: white; }
+
+  /* STATS BAR */
+  .stats-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 0.8rem; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* SECTIONS */
+  .section { padding: 3rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .section-title { font-size: 1.4rem; font-weight: 800; }
+  .section-title span { background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .see-all { color: var(--primary); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+  .see-all:hover { text-decoration: underline; }
+
+  /* SEARCH */
+  .search-wrap { max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+  .search-box { display: flex; align-items: center; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 12px 20px; gap: 12px; transition: border-color 0.2s; }
+  .search-box:focus-within { border-color: var(--primary); }
+  .search-box input { flex: 1; border: none; background: transparent; font-size: 1rem; color: var(--text); outline: none; }
+  .search-box input::placeholder { color: var(--text3); }
+  .search-icon { color: var(--text3); font-size: 1.2rem; }
+
+  /* CATEGORY GRID */
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+  .cat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1rem; text-align: center; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+  .cat-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s; }
+  .cat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .cat-card:hover::before { opacity: 1; }
+  .cat-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+  .cat-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .cat-count { font-size: 0.8rem; color: var(--text3); }
+
+  /* DAILY CHALLENGE */
+  .daily-card { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border-radius: var(--radius); padding: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+  .daily-info h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .daily-info p { opacity: 0.85; margin-bottom: 1rem; }
+  .daily-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
+  .badge-white { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); }
+  .badge-primary { background: var(--primary-light); color: var(--primary); }
+  .badge-success { background: #DCFCE7; color: #166534; }
+  .badge-warning { background: #FEF9C3; color: #854D0E; }
+  .badge-danger { background: #FEE2E2; color: #991B1B; }
+  .daily-score { text-align: center; }
+  .daily-score .big-num { font-size: 3rem; font-weight: 900; }
+
+  /* QUIZ CARDS */
+  .quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; cursor: pointer; transition: all 0.25s; }
+  .quiz-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--primary); }
+  .quiz-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .quiz-card-icon { width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+  .quiz-card-meta { flex: 1; }
+  .quiz-card-title { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+  .quiz-card-cat { font-size: 0.8rem; color: var(--text3); }
+  .quiz-card-desc { font-size: 0.9rem; color: var(--text2); margin-bottom: 1rem; line-height: 1.5; }
+  .quiz-card-footer { display: flex; align-items: center; justify-content: space-between; }
+
+  /* LEADERBOARD */
+  .leaderboard-table { width: 100%; border-collapse: collapse; }
+  .leaderboard-table th { font-size: 0.8rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+  .leaderboard-table td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+  .leaderboard-table tr:hover td { background: var(--surface2); }
+  .rank-badge { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; }
+  .rank-1 { background: #FFD700; color: #7C5A00; }
+  .rank-2 { background: #C0C0C0; color: #444; }
+  .rank-3 { background: #CD7F32; color: #5C2A00; }
+  .rank-other { background: var(--surface2); color: var(--text3); }
+  .user-cell { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: white; }
+  .accuracy-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .accuracy-bar { height: 6px; background: var(--border); border-radius: 3px; width: 80px; overflow: hidden; }
+  .accuracy-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent2)); border-radius: 3px; }
+
+  /* QUIZ PAGE */
+  .quiz-container { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+  .quiz-header { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .quiz-progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 4px; transition: width 0.5s ease; }
+  .quiz-timer { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1rem; color: var(--primary); }
+
+  /* PER-QUESTION 15s COUNTDOWN */
+  .q-timer-ring { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+  .q-timer-ring svg { transform: rotate(-90deg); }
+  .q-timer-track { fill: none; stroke: var(--border); stroke-width: 4; }
+  .q-timer-arc { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.4s; }
+  .q-timer-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 900; }
+  .q-timer-num.urgent { animation: pulse-urgent 0.5s ease infinite alternate; }
+  @keyframes pulse-urgent { from { transform: scale(1); } to { transform: scale(1.15); } }
+
+  /* CORRECT ANSWER CELEBRATION */
+  .correct-burst { position: fixed; inset: 0; z-index: 250; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+  .correct-burst-inner { background: rgba(81,207,102,0.95); border-radius: 50%; width: 0; height: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4px; color: white; font-weight: 900; overflow: hidden; animation: burstIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards; }
+  .correct-burst-inner.exit { animation: burstOut 0.35s ease-in forwards; }
+  @keyframes burstIn { 0%{width:0;height:0;opacity:0} 60%{width:180px;height:180px;opacity:1} 100%{width:160px;height:160px;opacity:1} }
+  @keyframes burstOut { 0%{width:160px;height:160px;opacity:1} 100%{width:0;height:0;opacity:0} }
+  .burst-icon { font-size: 2.5rem; animation: bounceIcon 0.4s 0.15s ease both; }
+  .burst-text { font-size: 1.1rem; animation: bounceIcon 0.4s 0.25s ease both; opacity: 0; }
+  @keyframes bounceIcon { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+  .star-burst { position: fixed; z-index: 260; pointer-events: none; font-size: 1.8rem; animation: starFly 0.8s ease forwards; }
+  @keyframes starFly { 0%{transform:translate(0,0) scale(0) rotate(0deg);opacity:1} 100%{transform:translate(var(--tx),var(--ty)) scale(1.2) rotate(var(--tr));opacity:0} }
+  .question-card { background: var(--surface); border-radius: var(--radius); padding: 2rem; margin-bottom: 1.5rem; }
+  .question-diff { font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+  .question-text { font-size: 1.2rem; font-weight: 600; line-height: 1.5; margin-bottom: 1.5rem; color: var(--text); }
+  .options-grid { display: flex; flex-direction: column; gap: 0.75rem; }
+  .option-btn { display: flex; align-items: center; gap: 12px; padding: 1rem 1.25rem; background: var(--surface2); border: 2px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s; text-align: left; font-size: 0.95rem; font-weight: 500; color: var(--text); width: 100%; }
+  .option-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .option-btn.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .option-btn.correct { border-color: var(--success); background: #DCFCE7; color: #166534; }
+  .option-btn.wrong { border-color: var(--danger); background: #FEE2E2; color: #991B1B; }
+  .option-btn:disabled { cursor: default; }
+  .option-letter { width: 32px; height: 32px; border-radius: 8px; background: var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+  .selected .option-letter { background: var(--primary); color: white; }
+  .correct .option-letter { background: var(--success); color: white; }
+  .wrong .option-letter { background: var(--danger); color: white; }
+  .answer-reveal { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-top: 1.25rem; display: none; }
+  .answer-reveal.show { display: block; }
+  .answer-reveal h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .answer-reveal p { font-size: 0.9rem; color: var(--text2); line-height: 1.5; }
+  .quiz-actions { display: flex; gap: 1rem; justify-content: space-between; flex-wrap: wrap; }
+  .btn-secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 12px 24px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* RESULT PAGE */
+  .result-card { background: var(--surface); border-radius: var(--radius); padding: 2.5rem; text-align: center; max-width: 600px; margin: 2rem auto; }
+  .result-emoji { font-size: 4rem; margin-bottom: 1rem; }
+  .result-grade { font-size: 2rem; font-weight: 900; margin-bottom: 0.5rem; }
+  .result-score-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 1.5rem auto; color: white; }
+  .result-score-num { font-size: 2rem; font-weight: 900; }
+  .result-score-label { font-size: 0.7rem; opacity: 0.85; }
+  .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+  .result-stat { background: var(--surface2); border-radius: var(--radius-sm); padding: 1rem; }
+  .result-stat .num { font-size: 1.5rem; font-weight: 800; }
+  .result-stat .lbl { font-size: 0.8rem; color: var(--text3); margin-top: 2px; }
+
+  /* DASHBOARD */
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .dash-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+  .dash-stat .icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .dash-stat .num { font-size: 2rem; font-weight: 900; color: var(--primary); }
+  .dash-stat .label { font-size: 0.85rem; color: var(--text3); font-weight: 500; }
+  .achievement-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; }
+  .achievement { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
+  .achievement .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .achievement .name { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem; }
+  .achievement .desc { font-size: 0.75rem; color: var(--text3); }
+  .achievement.locked { opacity: 0.4; }
+  .streak-card { background: linear-gradient(135deg, #FF9A3C, #FF6B6B); color: white; border-radius: var(--radius); padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .streak-num { font-size: 3rem; font-weight: 900; }
+  .perf-bar-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+  .perf-bar-label { width: 100px; font-size: 0.85rem; color: var(--text2); flex-shrink: 0; }
+  .perf-bar-outer { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .perf-bar-inner { height: 100%; border-radius: 4px; }
+
+  /* AUTH */
+  .auth-container { max-width: 440px; margin: 4rem auto; padding: 0 1rem; }
+  .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem; }
+  .auth-title { font-size: 1.8rem; font-weight: 900; text-align: center; margin-bottom: 0.5rem; }
+  .auth-sub { color: var(--text3); text-align: center; margin-bottom: 2rem; font-size: 0.95rem; }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text2); }
+  .form-input { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font-size: 0.95rem; transition: border-color 0.2s; }
+  .form-input:focus { outline: none; border-color: var(--primary); }
+  .form-divider { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+  .form-divider span { color: var(--text3); font-size: 0.85rem; flex-shrink: 0; }
+  .form-divider::before, .form-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .social-btn { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; font-size: 0.95rem; font-weight: 600; color: var(--text); display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.2s; margin-bottom: 0.75rem; }
+  .social-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+
+  /* ADMIN */
+  .admin-sidebar { width: 240px; background: var(--surface); border-right: 1px solid var(--border); min-height: calc(100vh - 64px); padding: 1.5rem 1rem; }
+  .admin-layout { display: flex; }
+  .admin-content { flex: 1; padding: 2rem; }
+  .admin-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; font-weight: 500; color: var(--text2); transition: all 0.2s; margin-bottom: 4px; }
+  .admin-nav-item:hover, .admin-nav-item.active { background: var(--primary-light); color: var(--primary); }
+  .admin-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .admin-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+  .admin-stat .label { font-size: 0.8rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  .admin-stat .value { font-size: 1.8rem; font-weight: 900; color: var(--primary); }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .admin-table th { text-align: left; padding: 0.75rem 1rem; font-size: 0.8rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+  .admin-table td { padding: 0.875rem 1rem; border-bottom: 1px solid var(--border); }
+  .admin-table tr:hover td { background: var(--surface2); }
+
+  /* AI MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; display: none; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: var(--radius); max-width: 640px; width: 100%; max-height: 80vh; overflow-y: auto; }
+  .modal-header { padding: 1.5rem 1.5rem 1rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-body { padding: 1.5rem; }
+  .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text3); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .modal-close:hover { background: var(--surface2); }
+
+  /* CONFETTI */
+  .confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 300; display: none; }
+  .confetti-wrap.show { display: block; }
+  .confetto { position: absolute; width: 10px; height: 10px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 400; display: flex; flex-direction: column; gap: 0.5rem; }
+  .toast { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem 1.25rem; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 500; min-width: 280px; animation: slideIn 0.3s ease; }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .toast-success { border-left: 4px solid var(--success); }
+  .toast-warning { border-left: 4px solid var(--warning); }
+
+  /* MISC */
+  .chip { display: inline-flex; align-items: center; padding: 4px 12px; background: var(--primary-light); color: var(--primary); border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
+  .separator { height: 1px; background: var(--border); margin: 0; }
+  .text-muted { color: var(--text3); font-size: 0.9rem; }
+  .text-center { text-align: center; }
+  .mt-1 { margin-top: 0.5rem; } .mt-2 { margin-top: 1rem; } .mt-3 { margin-top: 1.5rem; }
+  .mb-1 { margin-bottom: 0.5rem; } .mb-2 { margin-bottom: 1rem; } .mb-3 { margin-bottom: 1.5rem; }
+  .flex { display: flex; } .gap-1 { gap: 0.5rem; } .gap-2 { gap: 1rem; } .items-center { align-items: center; } .justify-between { justify-content: space-between; } .flex-wrap { flex-wrap: wrap; }
+  .w-full { width: 100%; }
+
+  /* AI GENERATOR */
+  .ai-generating { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2rem; text-align: center; }
+  .ai-spinner { width: 48px; height: 48px; border: 4px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-question-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 0.75rem; }
+  .ai-question-card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .ai-question-card .options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .ai-question-card .opt { font-size: 0.85rem; padding: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .ai-question-card .opt.answer { border-color: var(--success); background: #DCFCE7; color: #166534; }
+
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .nav-links .nav-btn:not(.primary) { display: none; }
+    .hero { padding: 50px 1rem 70px; }
+    .stats-bar { gap: 1.5rem; }
+    .admin-sidebar { display: none; }
+    .result-stats { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* FOOTER */
+  footer { background: var(--surface); border-top: 1px solid var(--border); padding: 3rem 2rem 1.5rem; margin-top: 2rem; }
+  .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto 2rem; }
+  .footer-brand h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.75rem; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .footer-brand p { font-size: 0.875rem; color: var(--text3); line-height: 1.6; }
+  .footer-col h4 { font-weight: 700; font-size: 0.9rem; margin-bottom: 1rem; }
+  .footer-col a { display: block; font-size: 0.875rem; color: var(--text3); margin-bottom: 0.5rem; transition: color 0.2s; cursor: pointer; }
+  .footer-col a:hover { color: var(--primary); }
+  .footer-social { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  .social-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; transition: all 0.2s; }
+  .social-icon:hover { background: var(--primary); border-color: var(--primary); }
+  .footer-bottom { border-top: 1px solid var(--border); padding-top: 1.5rem; text-align: center; font-size: 0.8rem; color: var(--text3); max-width: 1200px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<!-- CONFETTI -->
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-icon">Q</div>
+    <span class="nav-logo-text">QuizVerse</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('home')">🏠 Home</button>
+    <button class="nav-btn" onclick="showPage('categories')">📚 Categories</button>
+    <button class="nav-btn" onclick="showPage('leaderboard')">🏆 Leaderboard</button>
+    <button class="nav-btn" onclick="showPage('dashboard')">📊 Dashboard</button>
+    <button class="nav-btn" onclick="showPage('admin')">⚙️ Admin</button>
+    <button class="nav-btn primary" onclick="showPage('auth')">Login</button>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Toggle dark mode">🌙</button>
+  </div>
+</nav>
+
+<!-- ============ HOME PAGE ============ -->
+<div class="page active" id="page-home">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">🎯 20+ Categories • 2000+ Questions</div>
+    <h1>Test Your Knowledge<br>with <span style="text-shadow:0 0 40px rgba(255,255,255,0.4)">QuizVerse</span></h1>
+    <p>Challenge yourself with quizzes spanning Science, History, Sports, Technology, and more. Learn something new every day!</p>
+    <div class="hero-btns">
+      <button class="btn btn-white" onclick="showPage('categories')">🚀 Start Quizzing</button>
+      <button class="btn btn-outline" onclick="startDailyChallenge()">⚡ Daily Challenge</button>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">2,400+</div><div class="stat-label">Questions</div></div>
+    <div class="stat-item"><div class="stat-num">20</div><div class="stat-label">Categories</div></div>
+    <div class="stat-item"><div class="stat-num" id="onlineCount">1,247</div><div class="stat-label">Online Now</div></div>
+    <div class="stat-item"><div class="stat-num">98%</div><div class="stat-label">Satisfaction</div></div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search categories, topics, questions..." id="homeSearch" oninput="filterCategories(this.value)">
+    </div>
+  </div>
+
+  <!-- Daily Challenge -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">⚡ <span>Daily Challenge</span></div>
+      <span class="chip">Resets in <span id="countdown">12:34:56</span></span>
+    </div>
+    <div class="daily-card">
+      <div class="daily-info">
+        <h3>Today's Mixed Challenge</h3>
+        <p>20 questions across all categories. Beat the high score!</p>
+        <div class="daily-badges">
+          <span class="badge badge-white">⏱ 15 min</span>
+          <span class="badge badge-white">❓ 20 Qs</span>
+          <span class="badge badge-white">🎯 Mixed</span>
+        </div>
+        <button class="btn btn-white" style="color:var(--primary)" onclick="startDailyChallenge()">Start Daily Challenge →</button>
+      </div>
+      <div class="daily-score">
+        <div style="opacity:0.7;font-size:0.85rem;margin-bottom:4px">Today's High Score</div>
+        <div class="big-num">1,840</div>
+        <div style="opacity:0.7;font-size:0.85rem">by Rohan M.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Categories -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🌟 <span>Featured Categories</span></div>
+      <span class="see-all" onclick="showPage('categories')">See all →</span>
+    </div>
+    <div class="cat-grid" id="featuredCats"></div>
+  </div>
+
+  <!-- Popular Quizzes -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🔥 <span>Popular Right Now</span></div>
+      <span class="see-all" onclick="showPage('categories')">See all →</span>
+    </div>
+    <div class="quiz-grid" id="popularQuizzes"></div>
+  </div>
+
+  <!-- Recently Added -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🆕 <span>Recently Added</span></div>
+    </div>
+    <div class="quiz-grid" id="recentQuizzes"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h3>QuizVerse</h3>
+        <p>Your ultimate destination for general knowledge quizzes. Learn, compete, and grow every day.</p>
+        <div class="footer-social">
+          <div class="social-icon">𝕏</div>
+          <div class="social-icon">f</div>
+          <div class="social-icon">in</div>
+          <div class="social-icon">▶</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a onclick="showPage('categories')">All Categories</a>
+        <a onclick="startDailyChallenge()">Daily Challenge</a>
+        <a onclick="showPage('leaderboard')">Leaderboard</a>
+        <a onclick="showPage('dashboard')">Dashboard</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a>About Us</a>
+        <a>Careers</a>
+        <a>Blog</a>
+        <a>Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a>Privacy Policy</a>
+        <a>Terms & Conditions</a>
+        <a>Cookie Policy</a>
+        <a>Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 QuizVerse. All rights reserved. Made with ❤️ for curious minds.</div>
+  </footer>
+</div>
+
+<!-- ============ CATEGORIES PAGE ============ -->
+<div class="page" id="page-categories">
+  <div class="section">
+    <div style="margin-bottom:2rem">
+      <h1 class="section-title" style="font-size:2rem;margin-bottom:0.5rem">📚 All <span>Categories</span></h1>
+      <p class="text-muted">Choose your subject and start quizzing!</p>
+    </div>
+    <div class="search-box mb-3">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search categories..." id="catSearch" oninput="filterCategories(this.value)">
+    </div>
+    <div class="flex gap-1 flex-wrap mb-3" id="diffFilter">
+      <button class="btn-secondary" onclick="filterDiff('')">All</button>
+      <button class="btn-secondary" onclick="filterDiff('Easy')">🟢 Easy</button>
+      <button class="btn-secondary" onclick="filterDiff('Medium')">🟡 Medium</button>
+      <button class="btn-secondary" onclick="filterDiff('Hard')">🔴 Hard</button>
+    </div>
+    <div class="cat-grid" id="allCatsGrid"></div>
+  </div>
+</div>
+
+<!-- ============ QUIZ PAGE ============ -->
+<div class="page" id="page-quiz">
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <div class="quiz-progress-info">
+        <span style="font-weight:600;font-size:0.9rem" id="qCounter">Question 1 of 10</span>
+        <div class="q-timer-ring" title="Time left for this question">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle class="q-timer-track" cx="28" cy="28" r="24"/>
+            <circle class="q-timer-arc" id="timerArc" cx="28" cy="28" r="24"
+              stroke="#6C63FF"
+              stroke-dasharray="150.8"
+              stroke-dashoffset="0"/>
+          </svg>
+          <div class="q-timer-num" id="timerDisplay">15</div>
+        </div>
+        <div class="flex gap-1 items-center">
+          <button class="btn-secondary" style="padding:6px 12px;font-size:0.8rem" onclick="bookmarkQ()">🔖</button>
+          <button class="btn-secondary" style="padding:6px 12px;font-size:0.8rem" onclick="skipQ()">⏭</button>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:10%"></div>
+      </div>
+      <div class="flex gap-2 items-center mt-2" style="font-size:0.85rem;color:var(--text3)">
+        <span>✅ <span id="correctCount">0</span></span>
+        <span>❌ <span id="wrongCount">0</span></span>
+        <span>🔖 <span id="bookmarkCount">0</span></span>
+        <span style="margin-left:auto" id="quizCatLabel">Category</span>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="flex gap-1 items-center mb-2">
+        <span class="question-diff" id="qDiff"></span>
+        <span style="font-size:0.8rem;color:var(--text3)" id="qTopic"></span>
+      </div>
+      <div class="question-text" id="qText">Loading question...</div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="answer-reveal" id="answerReveal">
+        <h4 id="revealStatus"></h4>
+        <p id="revealExplanation"></p>
+      </div>
+    </div>
+
+    <div class="quiz-actions">
+      <button class="btn-secondary" onclick="prevQ()">← Previous</button>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitAnswer()">Submit Answer</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQ()" style="display:none">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESULT PAGE ============ -->
+<div class="page" id="page-result">
+  <div class="quiz-container">
+    <div class="result-card">
+      <div class="result-emoji" id="resultEmoji">🏆</div>
+      <div class="result-grade" id="resultGrade">Excellent!</div>
+      <div style="color:var(--text3);font-size:0.9rem" id="resultStars">⭐⭐⭐⭐⭐</div>
+      <div class="result-score-circle">
+        <div class="result-score-num" id="resultPct">90%</div>
+        <div class="result-score-label">Accuracy</div>
+      </div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="num" style="color:var(--success)" id="resCorrect">9</div><div class="lbl">Correct</div></div>
+        <div class="result-stat"><div class="num" style="color:var(--danger)" id="resWrong">1</div><div class="lbl">Wrong</div></div>
+        <div class="result-stat"><div class="num" style="color:var(--primary)" id="resTime">2:30</div><div class="lbl">Time Taken</div></div>
+      </div>
+      <div class="flex gap-1 justify-between flex-wrap mt-3">
+        <button class="btn-secondary" onclick="retryQuiz()">🔄 Try Again</button>
+        <button class="btn btn-primary" onclick="showPage('categories')">📚 More Quizzes</button>
+        <button class="btn-secondary" onclick="reviewQuiz()">📋 Review</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LEADERBOARD PAGE ============ -->
+<div class="page" id="page-leaderboard">
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title" style="font-size:2rem;margin-bottom:0.5rem">🏆 <span>Leaderboard</span></h1>
+        <p class="text-muted">Top performers this week</p>
+      </div>
+      <div class="flex gap-1 flex-wrap">
+        <button class="btn-secondary" onclick="filterLeaderboard('all')">All</button>
+        <button class="btn-secondary" onclick="filterLeaderboard('science')">Science</button>
+        <button class="btn-secondary" onclick="filterLeaderboard('history')">History</button>
+      </div>
+    </div>
+
+    <!-- Top 3 -->
+    <div class="flex gap-2 justify-between mb-3 flex-wrap" id="topThree"></div>
+
+    <!-- Table -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+      <table class="leaderboard-table" id="lbTable">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Player</th>
+            <th>Category</th>
+            <th>Score</th>
+            <th>Accuracy</th>
+          </tr>
+        </thead>
+        <tbody id="lbBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD PAGE ============ -->
+<div class="page" id="page-dashboard">
+  <div class="section">
+    <div class="mb-3">
+      <h1 class="section-title" style="font-size:2rem;margin-bottom:0.25rem">📊 Your <span>Dashboard</span></h1>
+      <p class="text-muted">Welcome back, Quiz Master! 👋</p>
+    </div>
+
+    <!-- Streak -->
+    <div class="streak-card">
+      <div class="streak-num">🔥 7</div>
+      <div>
+        <div style="font-weight:800;font-size:1.1rem">Day Streak!</div>
+        <div style="opacity:0.85;font-size:0.9rem">Keep it up! One more day for the Week Warrior badge.</div>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="dash-grid mb-3">
+      <div class="dash-stat"><div class="icon">🎯</div><div class="num">42</div><div class="label">Quizzes Attempted</div></div>
+      <div class="dash-stat"><div class="icon">✅</div><div class="num">1,240</div><div class="label">Correct Answers</div></div>
+      <div class="dash-stat"><div class="icon">⭐</div><div class="num">82%</div><div class="label">Avg Accuracy</div></div>
+      <div class="dash-stat"><div class="icon">🏆</div><div class="num">4,800</div><div class="label">Total Score</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;flex-wrap:wrap">
+      <!-- Performance -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem">
+        <h3 style="font-weight:700;margin-bottom:1rem">Category Performance</h3>
+        <div id="perfBars"></div>
+      </div>
+      <!-- Recent Activity -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem">
+        <h3 style="font-weight:700;margin-bottom:1rem">Recent Activity</h3>
+        <div id="recentActivity"></div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div style="margin-top:2rem">
+      <h3 style="font-weight:700;margin-bottom:1rem">🏅 Achievements</h3>
+      <div class="achievement-grid" id="achievementsGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AUTH PAGE ============ -->
+<div class="page" id="page-auth">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div style="font-size:3rem;text-align:center;margin-bottom:1rem">🧠</div>
+      <div class="auth-title">Join QuizVerse</div>
+      <div class="auth-sub">Sign up to track progress, earn badges & compete!</div>
+
+      <button class="social-btn">🔍 Continue with Google</button>
+      <button class="social-btn">🐦 Continue with Twitter</button>
+
+      <div class="form-divider"><span>or sign up with email</span></div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" class="form-input" placeholder="Pick a cool username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" placeholder="Create a strong password">
+      </div>
+      <button class="btn btn-primary w-full" style="width:100%;justify-content:center;font-size:1rem" onclick="fakeLogin()">Create Account →</button>
+      <div class="form-divider"><span>already have an account?</span></div>
+      <button class="btn-secondary w-full" style="width:100%;justify-content:center" onclick="fakeLogin()">Log In</button>
+      <p class="text-center mt-2 text-muted" style="font-size:0.8rem"><a onclick="showPage('home');showToast('Browsing as guest','⚠️')">Continue as Guest →</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN PAGE ============ -->
+<div class="page" id="page-admin">
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div style="font-weight:800;font-size:1rem;margin-bottom:1.5rem;color:var(--primary)">⚙️ Admin Panel</div>
+      <div class="admin-nav-item active" onclick="adminTab('overview')">📊 Overview</div>
+      <div class="admin-nav-item" onclick="adminTab('questions')">❓ Questions</div>
+      <div class="admin-nav-item" onclick="adminTab('categories')">📚 Categories</div>
+      <div class="admin-nav-item" onclick="adminTab('users')">👥 Users</div>
+      <div class="admin-nav-item" onclick="adminTab('ai')">🤖 AI Generator</div>
+    </div>
+    <div class="admin-content" id="adminContent"></div>
+  </div>
+</div>
+
+<!-- AI MODAL -->
+<div class="modal-overlay" id="aiModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-weight:700">🤖 AI Question Generator</h3>
+      <button class="modal-close" onclick="closeAiModal()">✕</button>
+    </div>
+    <div class="modal-body" id="aiModalBody">
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-input" id="aiCatSelect"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Difficulty</label>
+        <select class="form-input" id="aiDiffSelect">
+          <option>Easy</option><option selected>Medium</option><option>Hard</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Number of Questions</label>
+        <input type="number" class="form-input" value="5" min="1" max="20" id="aiCount">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="generateAiQuestions()">🚀 Generate with AI</button>
+      <div id="aiResults" style="margin-top:1.5rem"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+const CATEGORIES = [
+  {id:'science', name:'Science', icon:'🔬', color:'#6C63FF', bg:'#EDE9FF', desc:'Physics, Chemistry, Biology & more'},
+  {id:'history', name:'History', icon:'📜', color:'#FF6B6B', bg:'#FFE8E8', desc:'Ancient civilizations to modern era'},
+  {id:'geography', name:'Geography', icon:'🌍', color:'#4ECDC4', bg:'#E0FAF8', desc:'Countries, capitals, landmarks'},
+  {id:'sports', name:'Sports', icon:'⚽', color:'#51CF66', bg:'#E0FBE8', desc:'Football, Cricket, Olympics & more'},
+  {id:'technology', name:'Technology', icon:'💻', color:'#845EC2', bg:'#F0E8FF', desc:'Computers, AI, Internet & coding'},
+  {id:'music', name:'Music', icon:'🎵', color:'#FF9A3C', bg:'#FFF0E0', desc:'Artists, genres, instruments'},
+  {id:'entertainment', name:'Entertainment', icon:'🎬', color:'#E84393', bg:'#FFE0F3', desc:'Movies, TV shows, celebrities'},
+  {id:'literature', name:'Literature', icon:'📖', color:'#3D8B37', bg:'#E8F8E8', desc:'Books, authors, poetry'},
+  {id:'space', name:'Space', icon:'🚀', color:'#1A1A6E', bg:'#E0E0FF', desc:'Planets, stars, galaxies'},
+  {id:'nature', name:'Nature', icon:'🌿', color:'#2ECC40', bg:'#E0FAE5', desc:'Plants, animals, ecosystems'},
+  {id:'politics', name:'Politics', icon:'🏛️', color:'#E67E22', bg:'#FFF3E0', desc:'Governments, elections, leaders'},
+  {id:'art', name:'Art', icon:'🎨', color:'#9B59B6', bg:'#F3E8FF', desc:'Paintings, sculptures, artists'},
+  {id:'dance', name:'Dance', icon:'💃', color:'#FF6B9D', bg:'#FFE0EE', desc:'Styles, choreographers, history'},
+  {id:'education', name:'Education', icon:'🎓', color:'#2980B9', bg:'#E0F2FF', desc:'Pedagogy, universities, learning'},
+  {id:'economics', name:'Economics', icon:'📈', color:'#27AE60', bg:'#E0FAF0', desc:'Finance, markets, trade'},
+  {id:'environment', name:'Environment', icon:'🌱', color:'#16A085', bg:'#E0FFF9', desc:'Climate, ecology, sustainability'},
+  {id:'current', name:'Current Affairs', icon:'📰', color:'#C0392B', bg:'#FFE0DF', desc:'Latest global news & events'},
+  {id:'india', name:'Indian GK', icon:'🇮🇳', color:'#FF8C00', bg:'#FFF3E0', desc:'History, culture, geography of India'},
+  {id:'world', name:'World Facts', icon:'🌐', color:'#0077B6', bg:'#E0F3FF', desc:'Interesting facts about the world'},
+  {id:'misc', name:'Miscellaneous', icon:'🎲', color:'#7F8C8D', bg:'#F0F0F0', desc:'Random interesting topics'}
+];
+
+const QUESTIONS = {
+  science: [
+    {q:'What is the chemical symbol for Gold?', opts:['Au','Ag','Fe','Gd'], ans:0, exp:'Gold\'s symbol "Au" comes from the Latin word "Aurum". It has been valued since ancient times for its rarity and beauty.', diff:'Easy', topic:'Chemistry'},
+    {q:'What is the speed of light in a vacuum?', opts:['3×10⁸ m/s','3×10⁶ m/s','3×10¹⁰ m/s','3×10⁴ m/s'], ans:0, exp:'Light travels at approximately 299,792,458 meters per second (≈3×10⁸ m/s) in a vacuum. This is denoted as "c" in physics.', diff:'Medium', topic:'Physics'},
+    {q:'DNA stands for:', opts:['Deoxyribonucleic Acid','Dinitrogen Acid','Diribose Nucleic Acid','Deoxynitro Acid'], ans:0, exp:'DNA (Deoxyribonucleic Acid) carries the genetic blueprint of all living organisms. Its double-helix structure was discovered by Watson and Crick in 1953.', diff:'Easy', topic:'Biology'},
+    {q:'Which planet is known as the Red Planet?', opts:['Venus','Jupiter','Mars','Mercury'], ans:2, exp:'Mars appears red due to iron oxide (rust) on its surface. It is the fourth planet from the Sun and has two moons, Phobos and Deimos.', diff:'Easy', topic:'Astronomy'},
+    {q:'What is the powerhouse of the cell?', opts:['Nucleus','Ribosome','Mitochondria','Cell Wall'], ans:2, exp:'Mitochondria produce ATP (adenosine triphosphate), the energy currency of the cell, through cellular respiration. They have their own DNA.', diff:'Easy', topic:'Biology'},
+    {q:'Newton\'s second law states F=?', opts:['ma','mv','mg','m/a'], ans:0, exp:'Force = mass × acceleration (F=ma). This fundamental law explains how the velocity of an object changes when subjected to an external force.', diff:'Medium', topic:'Physics'},
+    {q:'The pH of pure water is:', opts:['5','7','9','14'], ans:1, exp:'Pure water has a pH of 7, which is considered neutral. Solutions below 7 are acidic, above 7 are basic/alkaline.', diff:'Easy', topic:'Chemistry'},
+    {q:'Which gas makes up most of Earth\'s atmosphere?', opts:['Oxygen','Carbon Dioxide','Nitrogen','Argon'], ans:2, exp:'Nitrogen makes up approximately 78% of Earth\'s atmosphere. Oxygen is second at about 21%.', diff:'Easy', topic:'Earth Science'},
+    {q:'What type of bond is formed when electrons are shared?', opts:['Ionic','Covalent','Metallic','Hydrogen'], ans:1, exp:'Covalent bonds form when atoms share electrons. This is common in organic molecules and non-metal combinations.', diff:'Medium', topic:'Chemistry'},
+    {q:'Einstein\'s famous equation E=mc² — what does c represent?', opts:['Charge','Speed of light','Constant','Coefficient'], ans:1, exp:'In E=mc², "c" is the speed of light (~3×10⁸ m/s). This equation shows mass-energy equivalence — mass can be converted to energy and vice versa.', diff:'Medium', topic:'Physics'}
+  ],
+  history: [
+    {q:'Who was the first President of the United States?', opts:['Abraham Lincoln','George Washington','Thomas Jefferson','John Adams'], ans:1, exp:'George Washington was inaugurated as the first US President on April 30, 1789. He served two terms and set many important precedents.', diff:'Easy', topic:'American History'},
+    {q:'In which year did World War II end?', opts:['1943','1944','1945','1946'], ans:2, exp:'World War II ended in 1945. Germany surrendered on May 8 (V-E Day) and Japan formally surrendered on September 2 (V-J Day).', diff:'Easy', topic:'World War II'},
+    {q:'The French Revolution began in which year?', opts:['1776','1789','1800','1812'], ans:1, exp:'The French Revolution began in 1789 with the storming of the Bastille on July 14. This date is still celebrated as Bastille Day in France.', diff:'Medium', topic:'European History'},
+    {q:'Who wrote "The Art of War"?', opts:['Confucius','Sun Tzu','Genghis Khan','Lao Tzu'], ans:1, exp:'"The Art of War" was written by Sun Tzu, a Chinese military strategist, around 500 BC. It remains one of the most influential strategy texts.', diff:'Medium', topic:'Ancient History'},
+    {q:'The Berlin Wall fell in which year?', opts:['1987','1988','1989','1991'], ans:2, exp:'The Berlin Wall fell on November 9, 1989, marking the end of the Cold War era in Europe. It had divided East and West Berlin since 1961.', diff:'Easy', topic:'Modern History'}
+  ],
+  geography: [
+    {q:'What is the capital of Australia?', opts:['Sydney','Melbourne','Canberra','Brisbane'], ans:2, exp:'Canberra is the capital of Australia, chosen in 1908 as a compromise between the rival cities of Sydney and Melbourne.', diff:'Medium', topic:'Capitals'},
+    {q:'Which is the longest river in the world?', opts:['Amazon','Nile','Yangtze','Mississippi'], ans:1, exp:'The Nile River, stretching approximately 6,650 km, is traditionally considered the world\'s longest river. The Amazon is close in length but has a greater discharge.', diff:'Easy', topic:'Rivers'},
+    {q:'How many continents are there on Earth?', opts:['5','6','7','8'], ans:2, exp:'There are 7 continents: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.', diff:'Easy', topic:'World Geography'},
+    {q:'Which country has the most natural lakes?', opts:['Russia','Brazil','USA','Canada'], ans:3, exp:'Canada has more lakes than any other country, containing about 60% of the world\'s total lake area — approximately 3 million lakes!', diff:'Hard', topic:'Water Bodies'},
+    {q:'Mount Everest is located in which mountain range?', opts:['Alps','Andes','Himalayas','Rockies'], ans:2, exp:'Mount Everest is located in the Himalayas, on the border between Nepal and Tibet. At 8,848.86m, it is Earth\'s highest peak.', diff:'Easy', topic:'Mountains'}
+  ],
+  sports: [
+    {q:'How many players are on a standard football (soccer) team?', opts:['9','10','11','12'], ans:2, exp:'A standard football team has 11 players including the goalkeeper. This has been the standard since the 1860s when football rules were formalized.', diff:'Easy', topic:'Football'},
+    {q:'How many Olympic rings are there?', opts:['4','5','6','7'], ans:1, exp:'There are 5 Olympic rings representing the five continents of the world: Africa, Americas, Asia, Europe, and Oceania. The rings are blue, yellow, black, green, and red.', diff:'Easy', topic:'Olympics'},
+    {q:'In cricket, what is the term for 100 runs scored by a single batsman?', opts:['Half-century','Century','Ton','Both B and C'], ans:3, exp:'A score of 100 runs by a batsman is called both a "century" and a "ton" in cricket. It is one of the most celebrated individual achievements in the sport.', diff:'Easy', topic:'Cricket'},
+    {q:'Which country has won the most FIFA World Cups?', opts:['Germany','Brazil','Italy','Argentina'], ans:1, exp:'Brazil has won the most FIFA World Cups with 5 titles (1958, 1962, 1970, 1994, 2002). They are the only team to have played in every World Cup.', diff:'Medium', topic:'Football'},
+    {q:'What is the diameter of a basketball hoop (NBA)?', opts:['16 inches','18 inches','20 inches','22 inches'], ans:1, exp:'The NBA basketball hoop has an interior diameter of 18 inches (45.7 cm). The standard basketball has a diameter of about 9.4 inches.', diff:'Hard', topic:'Basketball'}
+  ],
+  technology: [
+    {q:'What does "HTML" stand for?', opts:['Hyper Text Markup Language','High Tech Modern Language','Hyper Transfer Markup Logic','Hyper Text Modern Layout'], ans:0, exp:'HTML stands for HyperText Markup Language. It is the standard language used to create and structure content on the web.', diff:'Easy', topic:'Web Development'},
+    {q:'Who co-founded Apple Inc.?', opts:['Bill Gates','Steve Jobs','Mark Zuckerberg','Elon Musk'], ans:1, exp:'Apple was co-founded by Steve Jobs, Steve Wozniak, and Ronald Wayne on April 1, 1976. Steve Jobs became the iconic face of the company.', diff:'Easy', topic:'Tech History'},
+    {q:'What does "CPU" stand for?', opts:['Central Processing Unit','Core Programing Unit','Computer Processing Utility','Central Program Update'], ans:0, exp:'CPU stands for Central Processing Unit — the primary component of a computer that executes instructions. Modern CPUs can perform billions of operations per second.', diff:'Easy', topic:'Hardware'},
+    {q:'Which programming language is known as the "mother of all languages"?', opts:['Python','C','Assembly','FORTRAN'], ans:1, exp:'C is often called the "mother of all languages" because many modern languages like C++, Java, Python, and JavaScript were either derived from C or heavily influenced by its syntax.', diff:'Medium', topic:'Programming'},
+    {q:'What year was the World Wide Web invented?', opts:['1983','1989','1991','1995'], ans:1, exp:'Tim Berners-Lee invented the World Wide Web in 1989 while working at CERN. He proposed it as an information management system and created the first web browser.', diff:'Medium', topic:'Internet History'}
+  ],
+  india: [
+    {q:'Who is known as the "Father of the Nation" in India?', opts:['Jawaharlal Nehru','Subhas Chandra Bose','Mahatma Gandhi','Bhimrao Ambedkar'], ans:2, exp:'Mahatma Gandhi (Mohandas Karamchand Gandhi) is revered as the Father of the Nation in India. He led India to independence through non-violent civil disobedience.', diff:'Easy', topic:'Freedom Movement'},
+    {q:'India gained independence from British rule on which date?', opts:['15 August 1947','26 January 1950','15 August 1950','26 January 1947'], ans:0, exp:'India gained independence on August 15, 1947. The Constitution of India came into effect on January 26, 1950 — celebrated as Republic Day.', diff:'Easy', topic:'Modern India'},
+    {q:'Which river is considered the holiest in Hinduism?', opts:['Yamuna','Godavari','Ganga','Brahmaputra'], ans:2, exp:'The Ganga (Ganges) is considered the holiest river in Hinduism. It flows 2,525 km from the Himalayas to the Bay of Bengal.', diff:'Easy', topic:'Culture'},
+    {q:'The Indian Space Research Organisation (ISRO) was founded in which year?', opts:['1969','1972','1975','1980'], ans:0, exp:'ISRO was established on August 15, 1969. It has since launched hundreds of satellites and is known for cost-effective space missions like Chandrayaan and Mangalyaan.', diff:'Medium', topic:'Science & Technology'},
+    {q:'Which monument is called the "Crown of the Palace"?', opts:['Red Fort','Qutub Minar','Taj Mahal','Hawa Mahal'], ans:2, exp:'The Taj Mahal, whose name means "Crown of the Palace" in Persian, was built by Mughal Emperor Shah Jahan in memory of his wife Mumtaz Mahal between 1632-1653.', diff:'Easy', topic:'Heritage'}
+  ]
+};
+
+// Generate questions for categories without specific data
+function getDefaultQuestions(catId, catName) {
+  const defaults = [
+    {q:`${catName} is a fascinating subject that has shaped human understanding. Which statement is TRUE about ${catName}?`, opts:['It has no practical applications','It influences everyday life significantly','It was only developed in the 20th century','It is studied in only a few countries'], ans:1, exp:`${catName} has profound practical applications and has been developed across centuries and cultures worldwide.`, diff:'Easy', topic:`${catName} Basics`},
+    {q:`A key principle in ${catName} involves systematic study and analysis. This approach is best described as:`, opts:['Random exploration','Systematic methodology','Intuitive guessing','Historical copying'], ans:1, exp:`Systematic methodology is fundamental to understanding ${catName}. It allows for reproducible results and reliable conclusions.`, diff:'Medium', topic:`${catName} Methods`},
+    {q:`Which term is most commonly associated with ${catName}?`, opts:['Analysis','Synthesis','Evaluation','All of the above'], ans:3, exp:`${catName} encompasses analysis (breaking down), synthesis (combining), and evaluation (judging quality) — all are core intellectual processes.`, diff:'Easy', topic:`${catName} Concepts`},
+  ];
+  return defaults;
+}
+
+function getQuestions(catId) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  if (QUESTIONS[catId]) return [...QUESTIONS[catId]];
+  return getDefaultQuestions(catId, cat ? cat.name : catId);
+}
+
+const LEADERBOARD_DATA = [
+  {rank:1, name:'Priya Sharma', score:4950, accuracy:99, cat:'Science', avatar:'PS', color:'#6C63FF'},
+  {rank:2, name:'Rahul Verma', score:4820, accuracy:96, cat:'History', avatar:'RV', color:'#FF6B6B'},
+  {rank:3, name:'Arjun Nair', score:4760, accuracy:95, cat:'Geography', avatar:'AN', color:'#4ECDC4'},
+  {rank:4, name:'Meera Patel', score:4650, accuracy:93, cat:'Sports', avatar:'MP', color:'#51CF66'},
+  {rank:5, name:'Vikram Singh', score:4590, accuracy:92, cat:'Technology', avatar:'VS', color:'#845EC2'},
+  {rank:6, name:'Ananya Roy', score:4480, accuracy:90, cat:'Science', avatar:'AR', color:'#E84393'},
+  {rank:7, name:'Karthik M.', score:4350, accuracy:87, cat:'Literature', avatar:'KM', color:'#FF9A3C'},
+  {rank:8, name:'Divya Krishnan', score:4200, accuracy:84, cat:'Music', avatar:'DK', color:'#3D8B37'},
+  {rank:9, name:'Aakash Kumar', score:4080, accuracy:82, cat:'Space', avatar:'AK', color:'#1A1A6E'},
+  {rank:10, name:'Sneha Joshi', score:3950, accuracy:79, cat:'Nature', avatar:'SJ', color:'#2ECC40'}
+];
+
+const ACHIEVEMENTS = [
+  {icon:'🏆', name:'Quiz Master', desc:'Complete 50 quizzes', unlocked:true},
+  {icon:'🔥', name:'Week Warrior', desc:'7-day streak', unlocked:true},
+  {icon:'⚡', name:'Speed Demon', desc:'Finish in under 2 min', unlocked:true},
+  {icon:'🎯', name:'Perfectionist', desc:'100% in any quiz', unlocked:true},
+  {icon:'🌟', name:'Star Learner', desc:'Get 5 stars 10 times', unlocked:false},
+  {icon:'💎', name:'Diamond Mind', desc:'Score 5000 total', unlocked:false},
+  {icon:'🦉', name:'Night Owl', desc:'Complete quiz after midnight', unlocked:false},
+  {icon:'🌍', name:'World Explorer', desc:'Play every category', unlocked:false}
+];
+
+// ========== STATE ==========
+let currentCat = null;
+let questions = [];
+let currentQ = 0;
+let selectedOption = null;
+let answered = false;
+let correctCount = 0;
+let wrongCount = 0;
+let bookmarks = [];
+let quizStartTime = null;
+let timerInterval = null;
+let elapsedSeconds = 0;
+// per-question countdown
+let qTimerInterval = null;
+let qTimeLeft = 15;
+const Q_TIME = 15;
+const CIRCUMFERENCE = 150.8; // 2π×24
+
+// ========== NAVIGATION ==========
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  if (id === 'home') initHome();
+  if (id === 'categories') initCategories();
+  if (id === 'leaderboard') initLeaderboard();
+  if (id === 'dashboard') initDashboard();
+  if (id === 'admin') initAdmin();
+  window.scrollTo(0,0);
+}
+
+function toggleTheme() {
+  const body = document.body;
+  const isDark = body.dataset.theme === 'dark';
+  body.dataset.theme = isDark ? '' : 'dark';
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+}
+
+function showToast(msg, icon='✅') {
+  const tc = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast toast-success';
+  t.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  tc.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ========== HOME ==========
+function initHome() {
+  const featured = CATEGORIES.slice(0, 8);
+  document.getElementById('featuredCats').innerHTML = featured.map(cat => categoryCard(cat)).join('');
+  
+  const popularData = [
+    {cat:'science', title:'General Science', desc:'Atoms, cells, forces & more', diff:'Medium', count:120, plays:4800},
+    {cat:'history', title:'World History', desc:'From ancient to modern era', diff:'Easy', count:100, plays:3900},
+    {cat:'india', title:'India GK', desc:'Complete Indian general knowledge', diff:'Mixed', count:200, plays:6200},
+    {cat:'technology', title:'Tech & Computers', desc:'From basics to cutting-edge AI', diff:'Hard', count:80, plays:2800}
+  ];
+  document.getElementById('popularQuizzes').innerHTML = popularData.map(quizCard).join('');
+
+  const recentData = [
+    {cat:'space', title:'Space Exploration 2024', desc:'Latest missions & discoveries', diff:'Medium', count:50, plays:1200},
+    {cat:'current', title:'Current Affairs 2025', desc:'Stay updated with world events', diff:'Hard', count:75, plays:980},
+    {cat:'environment', title:'Climate & Environment', desc:'Ecology, sustainability & climate', diff:'Easy', count:60, plays:2100}
+  ];
+  document.getElementById('recentQuizzes').innerHTML = recentData.map(quizCard).join('');
+
+  startCountdown();
+  animateOnlineCount();
+}
+
+function categoryCard(cat) {
+  return `<div class="cat-card" onclick="startQuiz('${cat.id}')" style="--hover-bg:${cat.bg}">
+    <span class="cat-icon">${cat.icon}</span>
+    <div class="cat-name">${cat.name}</div>
+    <div class="cat-count">${Math.floor(Math.random()*150)+50} questions</div>
+  </div>`;
+}
+
+function quizCard(d) {
+  const cat = CATEGORIES.find(c => c.id === d.cat);
+  const diffColor = d.diff==='Easy'?'badge-success':d.diff==='Hard'?'badge-danger':'badge-warning';
+  return `<div class="quiz-card" onclick="startQuiz('${d.cat}')">
+    <div class="quiz-card-header">
+      <div class="quiz-card-icon" style="background:${cat.bg}">${cat.icon}</div>
+      <div class="quiz-card-meta">
+        <div class="quiz-card-title">${d.title}</div>
+        <div class="quiz-card-cat">${cat.name}</div>
+      </div>
+    </div>
+    <div class="quiz-card-desc">${d.desc}</div>
+    <div class="quiz-card-footer">
+      <span class="badge ${diffColor}">${d.diff}</span>
+      <span class="text-muted" style="font-size:0.8rem">❓ ${d.count} Q&nbsp;&nbsp;▶ ${(d.plays/1000).toFixed(1)}k plays</span>
+    </div>
+  </div>`;
+}
+
+function startCountdown() {
+  const el = document.getElementById('countdown');
+  if (!el) return;
+  function update() {
+    const now = new Date();
+    const midnight = new Date(now); midnight.setHours(24,0,0,0);
+    const diff = Math.floor((midnight - now)/1000);
+    const h = Math.floor(diff/3600), m = Math.floor((diff%3600)/60), s = diff%60;
+    if (el) el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  update(); setInterval(update, 1000);
+}
+
+function animateOnlineCount() {
+  const el = document.getElementById('onlineCount');
+  if (!el) return;
+  setInterval(() => {
+    const change = Math.floor(Math.random()*10) - 4;
+    const cur = parseInt(el.textContent.replace(',',''));
+    el.textContent = (cur + change).toLocaleString();
+  }, 3000);
+}
+
+// ========== CATEGORIES ==========
+function initCategories() {
+  document.getElementById('allCatsGrid').innerHTML = CATEGORIES.map(cat => `
+    <div class="cat-card" onclick="startQuiz('${cat.id}')">
+      <span class="cat-icon">${cat.icon}</span>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-count" style="margin-bottom:0.5rem">${cat.desc}</div>
+      <div class="cat-count">${Math.floor(Math.random()*150)+50} Qs</div>
+    </div>`).join('');
+}
+
+function filterCategories(q) {
+  const grid = document.getElementById('allCatsGrid') || document.getElementById('featuredCats');
+  if (!grid) return;
+  const filtered = CATEGORIES.filter(c => c.name.toLowerCase().includes(q.toLowerCase()) || c.desc.toLowerCase().includes(q.toLowerCase()));
+  grid.innerHTML = filtered.map(cat => `
+    <div class="cat-card" onclick="startQuiz('${cat.id}')">
+      <span class="cat-icon">${cat.icon}</span>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-count">${cat.desc}</div>
+    </div>`).join('');
+}
+
+function filterDiff(diff) {
+  document.querySelectorAll('#diffFilter .btn-secondary').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ========== QUIZ ==========
+function startQuiz(catId) {
+  currentCat = CATEGORIES.find(c => c.id === catId);
+  questions = getQuestions(catId);
+  // Shuffle
+  questions = questions.sort(() => Math.random() - 0.5);
+  // Take up to 10 questions
+  questions = questions.slice(0, Math.min(10, questions.length));
+  // Shuffle options for each question
+  questions = questions.map(q => {
+    const opts = [...q.opts];
+    const correctOpt = opts[q.ans];
+    const shuffled = opts.sort(() => Math.random() - 0.5);
+    return {...q, opts: shuffled, ans: shuffled.indexOf(correctOpt)};
+  });
+
+  currentQ = 0;
+  selectedOption = null;
+  answered = false;
+  correctCount = 0;
+  wrongCount = 0;
+  bookmarks = [];
+  elapsedSeconds = 0;
+  quizStartTime = Date.now();
+
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => { elapsedSeconds++; }, 1000);
+
+  document.getElementById('quizCatLabel').textContent = `${currentCat.icon} ${currentCat.name}`;
+  showPage('quiz');
+  renderQuestion();
+}
+
+function startDailyChallenge() {
+  currentCat = {id:'mixed', name:'Daily Challenge', icon:'⚡', color:'#6C63FF'};
+  const allQ = [];
+  CATEGORIES.slice(0,6).forEach(cat => {
+    const qs = getQuestions(cat.id);
+    if (qs.length > 0) allQ.push(...qs.slice(0, 3));
+  });
+  questions = allQ.sort(() => Math.random() - 0.5).slice(0, 10);
+  questions = questions.map(q => {
+    const opts = [...q.opts];
+    const correctOpt = opts[q.ans];
+    const shuffled = opts.sort(() => Math.random() - 0.5);
+    return {...q, opts: shuffled, ans: shuffled.indexOf(correctOpt)};
+  });
+
+  currentQ = 0;
+  selectedOption = null;
+  answered = false;
+  correctCount = 0;
+  wrongCount = 0;
+  bookmarks = [];
+  elapsedSeconds = 0;
+
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => { elapsedSeconds++; }, 1000);
+
+  document.getElementById('quizCatLabel').textContent = '⚡ Daily Challenge';
+  showPage('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('qCounter').textContent = `Question ${currentQ+1} of ${questions.length}`;
+  document.getElementById('progressFill').style.width = `${((currentQ+1)/questions.length)*100}%`;
+  const diffColors = {Easy:'badge-success', Medium:'badge-warning', Hard:'badge-danger'};
+  document.getElementById('qDiff').innerHTML = `<span class="badge ${diffColors[q.diff]||'badge-warning'}">${q.diff}</span>`;
+  document.getElementById('qTopic').textContent = q.topic || '';
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('wrongCount').textContent = wrongCount;
+  document.getElementById('bookmarkCount').textContent = bookmarks.length;
+
+  const letters = ['A','B','C','D'];
+  document.getElementById('optionsGrid').innerHTML = q.opts.map((opt, i) =>
+    `<button class="option-btn" data-idx="${i}" onclick="selectOption(${i})">
+      <span class="option-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </button>`
+  ).join('');
+
+  document.getElementById('answerReveal').classList.remove('show');
+  document.getElementById('submitBtn').style.display = 'inline-flex';
+  document.getElementById('nextBtn').style.display = 'none';
+  selectedOption = null;
+  answered = false;
+
+  startQTimer();
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  selectedOption = idx;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === idx);
+  });
+}
+
+function startQTimer() {
+  if (qTimerInterval) clearInterval(qTimerInterval);
+  qTimeLeft = Q_TIME;
+  updateTimerUI(qTimeLeft);
+  qTimerInterval = setInterval(() => {
+    qTimeLeft--;
+    updateTimerUI(qTimeLeft);
+    if (qTimeLeft <= 0) {
+      clearInterval(qTimerInterval);
+      if (!answered) {
+        // Time's up — auto-submit as wrong
+        answered = true;
+        wrongCount++;
+        const q = questions[currentQ];
+        document.querySelectorAll('.option-btn').forEach((btn, i) => {
+          btn.disabled = true;
+          if (i === q.ans) btn.classList.add('correct');
+        });
+        const reveal = document.getElementById('answerReveal');
+        document.getElementById('revealStatus').innerHTML = '<span style="color:var(--danger)">⏰ Time\'s up! The correct answer was:</span>';
+        document.getElementById('revealExplanation').textContent = `→ ${q.opts[q.ans]}  |  💡 ${q.exp}`;
+        reveal.classList.add('show');
+        document.getElementById('submitBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'inline-flex';
+        document.getElementById('wrongCount').textContent = wrongCount;
+        if (currentQ >= questions.length - 1) document.getElementById('nextBtn').textContent = '📊 See Results';
+        showToast("Time's up!", '⏰');
+      }
+    }
+  }, 1000);
+}
+
+function updateTimerUI(t) {
+  const arc = document.getElementById('timerArc');
+  const num = document.getElementById('timerDisplay');
+  if (!arc || !num) return;
+  const offset = CIRCUMFERENCE * (1 - t / Q_TIME);
+  arc.style.strokeDashoffset = offset;
+  num.textContent = t;
+  // colour: green → amber → red
+  if (t > 8) { arc.style.stroke = '#51CF66'; num.style.color = '#166534'; num.classList.remove('urgent'); }
+  else if (t > 4) { arc.style.stroke = '#FCC419'; num.style.color = '#854D0E'; num.classList.remove('urgent'); }
+  else { arc.style.stroke = '#FF6B6B'; num.style.color = '#991B1B'; num.classList.add('urgent'); }
+}
+
+function submitAnswer() {
+  if (selectedOption === null) { showToast('Please select an option first!', '⚠️'); return; }
+  if (answered) return;
+  answered = true;
+  clearInterval(qTimerInterval);
+
+  const q = questions[currentQ];
+  const isCorrect = selectedOption === q.ans;
+  if (isCorrect) correctCount++; else wrongCount++;
+
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === selectedOption && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const reveal = document.getElementById('answerReveal');
+  document.getElementById('revealStatus').innerHTML = isCorrect
+    ? '<span style="color:var(--success)">✅ Correct!</span>'
+    : `<span style="color:var(--danger)">❌ Incorrect. The answer is: ${q.opts[q.ans]}</span>`;
+  document.getElementById('revealExplanation').textContent = '💡 ' + q.exp;
+  reveal.classList.add('show');
+
+  document.getElementById('submitBtn').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'inline-flex';
+
+  if (currentQ >= questions.length - 1) {
+    document.getElementById('nextBtn').textContent = '📊 See Results';
+  }
+
+  if (isCorrect) celebrateCorrect();
+}
+
+function nextQ() {
+  clearInterval(qTimerInterval);
+  if (currentQ >= questions.length - 1) {
+    showResults();
+    return;
+  }
+  currentQ++;
+  renderQuestion();
+}
+
+function prevQ() {
+  clearInterval(qTimerInterval);
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function skipQ() {
+  clearInterval(qTimerInterval);
+  if (!answered && currentQ < questions.length - 1) { currentQ++; renderQuestion(); }
+}
+
+function bookmarkQ() {
+  if (!bookmarks.includes(currentQ)) {
+    bookmarks.push(currentQ);
+    showToast('Question bookmarked!', '🔖');
+    document.getElementById('bookmarkCount').textContent = bookmarks.length;
+  }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  clearInterval(qTimerInterval);
+  const total = questions.length;
+  const pct = Math.round((correctCount/total)*100);
+  const m = Math.floor(elapsedSeconds/60), s = elapsedSeconds%60;
+
+  let grade, emoji, stars;
+  if (pct >= 90) { grade='Excellent!'; emoji='🏆'; stars='⭐⭐⭐⭐⭐'; }
+  else if (pct >= 75) { grade='Great Job!'; emoji='🎯'; stars='⭐⭐⭐⭐'; }
+  else if (pct >= 60) { grade='Good Effort!'; emoji='👍'; stars='⭐⭐⭐'; }
+  else if (pct >= 40) { grade='Keep Practicing!'; emoji='📚'; stars='⭐⭐'; }
+  else { grade='Needs Improvement'; emoji='💪'; stars='⭐'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultGrade').textContent = grade;
+  document.getElementById('resultStars').textContent = stars;
+  document.getElementById('resultPct').textContent = pct + '%';
+  document.getElementById('resCorrect').textContent = correctCount;
+  document.getElementById('resWrong').textContent = wrongCount;
+  document.getElementById('resTime').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+  showPage('result');
+  if (pct >= 80) launchConfetti();
+}
+
+function retryQuiz() { startQuiz(currentCat.id); }
+function reviewQuiz() { showPage('quiz'); currentQ=0; renderQuestion(); }
+
+// ========== CONFETTI ==========
+function launchConfetti() {
+  const wrap = document.getElementById('confettiWrap');
+  wrap.classList.add('show');
+  wrap.innerHTML = '';
+  const colors = ['#6C63FF','#FF6B6B','#4ECDC4','#FFE66D','#51CF66','#FF9A3C','#E84393'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetto';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (Math.random()*2+2) + 's';
+    c.style.animationDelay = Math.random()*1.5 + 's';
+    wrap.appendChild(c);
+  }
+  setTimeout(() => { wrap.classList.remove('show'); wrap.innerHTML=''; }, 5000);
+}
+
+// ========== CORRECT ANSWER CELEBRATION ==========
+function celebrateCorrect() {
+  // Burst overlay
+  const burst = document.createElement('div');
+  burst.className = 'correct-burst';
+  burst.innerHTML = `<div class="correct-burst-inner"><div class="burst-icon">✅</div><div class="burst-text">Correct!</div></div>`;
+  document.body.appendChild(burst);
+
+  // Flying stars from centre
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  const starEmojis = ['⭐','🌟','✨','💫','🎉'];
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement('div');
+    s.className = 'star-burst';
+    s.textContent = starEmojis[i % starEmojis.length];
+    const angle = (i / 10) * Math.PI * 2;
+    const dist = 120 + Math.random() * 80;
+    s.style.left = cx + 'px';
+    s.style.top = cy + 'px';
+    s.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    s.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    s.style.setProperty('--tr', (Math.random() * 180 - 90) + 'deg');
+    s.style.animationDelay = (i * 0.04) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 900 + i * 40);
+  }
+
+  // Dismiss burst after 900ms
+  setTimeout(() => {
+    const inner = burst.querySelector('.correct-burst-inner');
+    if (inner) inner.classList.add('exit');
+    setTimeout(() => burst.remove(), 400);
+  }, 900);
+}
+function initLeaderboard() {
+  const top3 = LEADERBOARD_DATA.slice(0,3);
+  document.getElementById('topThree').innerHTML = top3.map((p,i) => `
+    <div style="flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;text-align:center">
+      <div class="avatar" style="background:${p.color};width:56px;height:56px;margin:0 auto 0.75rem;font-size:1.1rem">${p.avatar}</div>
+      <div class="rank-badge rank-${i+1}" style="margin:0 auto 0.5rem">${i+1}</div>
+      <div style="font-weight:700">${p.name}</div>
+      <div style="font-size:0.8rem;color:var(--text3);margin:2px 0">${p.cat}</div>
+      <div style="font-size:1.3rem;font-weight:900;color:var(--primary)">${p.score.toLocaleString()}</div>
+      <div style="font-size:0.8rem;color:var(--text3)">${p.accuracy}% accuracy</div>
+    </div>`).join('');
+
+  document.getElementById('lbBody').innerHTML = LEADERBOARD_DATA.map((p,i) => `
+    <tr>
+      <td><div class="rank-badge rank-${i<3?i+1:'other'}" style="margin:0">${i+1}</div></td>
+      <td><div class="user-cell">
+        <div class="avatar" style="background:${p.color}">${p.avatar}</div>
+        <span style="font-weight:600">${p.name}</span>
+      </div></td>
+      <td>${p.cat}</td>
+      <td style="font-weight:700;color:var(--primary)">${p.score.toLocaleString()}</td>
+      <td><div class="accuracy-bar-wrap">
+        <div class="accuracy-bar"><div class="accuracy-fill" style="width:${p.accuracy}%"></div></div>
+        <span style="font-size:0.85rem;font-weight:600">${p.accuracy}%</span>
+      </div></td>
+    </tr>`).join('');
+}
+
+function filterLeaderboard(cat) {
+  showToast(`Showing ${cat === 'all' ? 'all categories' : cat} leaderboard`, '🏆');
+}
+
+// ========== DASHBOARD ==========
+function initDashboard() {
+  const perfs = [
+    {cat:'Science', pct:88, color:'#6C63FF'},
+    {cat:'History', pct:74, color:'#FF6B6B'},
+    {cat:'Geography', pct:92, color:'#4ECDC4'},
+    {cat:'Sports', pct:61, color:'#51CF66'},
+    {cat:'Technology', pct:95, color:'#845EC2'}
+  ];
+  document.getElementById('perfBars').innerHTML = perfs.map(p => `
+    <div class="perf-bar-row">
+      <div class="perf-bar-label">${p.cat}</div>
+      <div class="perf-bar-outer"><div class="perf-bar-inner" style="width:${p.pct}%;background:${p.color}"></div></div>
+      <span style="font-size:0.85rem;font-weight:700;color:${p.color}">${p.pct}%</span>
+    </div>`).join('');
+
+  const activities = [
+    {cat:'Science', score:9, total:10, time:'2h ago'},
+    {cat:'History', score:7, total:10, time:'Yesterday'},
+    {cat:'Sports', score:8, total:10, time:'2 days ago'},
+    {cat:'Daily Challenge', score:16, total:20, time:'3 days ago'}
+  ];
+  document.getElementById('recentActivity').innerHTML = activities.map(a => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-weight:600;font-size:0.9rem">${a.cat}</div>
+        <div style="font-size:0.8rem;color:var(--text3)">${a.time}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700;color:var(--primary)">${a.score}/${a.total}</div>
+        <div style="font-size:0.8rem;color:var(--text3)">${Math.round(a.score/a.total*100)}%</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('achievementsGrid').innerHTML = ACHIEVEMENTS.map(a => `
+    <div class="achievement ${a.unlocked ? '' : 'locked'}">
+      <div class="icon">${a.icon}</div>
+      <div class="name">${a.name}</div>
+      <div class="desc">${a.desc}</div>
+      ${a.unlocked ? '<div style="font-size:0.75rem;color:var(--success);margin-top:4px;font-weight:600">✅ Unlocked</div>' : '<div style="font-size:0.75rem;color:var(--text3);margin-top:4px">🔒 Locked</div>'}
+    </div>`).join('');
+}
+
+// ========== ADMIN ==========
+function initAdmin() { adminTab('overview'); }
+
+function adminTab(tab) {
+  document.querySelectorAll('.admin-nav-item').forEach(el => el.classList.remove('active'));
+  event && event.target && event.target.classList.add('active');
+  const content = document.getElementById('adminContent');
+
+  if (tab === 'overview') {
+    content.innerHTML = `
+      <h2 style="font-weight:800;font-size:1.5rem;margin-bottom:1.5rem">Admin Overview</h2>
+      <div class="admin-stat-grid">
+        <div class="admin-stat"><div class="label">Total Users</div><div class="value">8,423</div></div>
+        <div class="admin-stat"><div class="label">Questions</div><div class="value">2,400</div></div>
+        <div class="admin-stat"><div class="label">Quizzes Taken</div><div class="value">34,200</div></div>
+        <div class="admin-stat"><div class="label">Avg Score</div><div class="value">72%</div></div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem">
+        <h3 style="font-weight:700;margin-bottom:1rem">Category Usage</h3>
+        ${CATEGORIES.slice(0,6).map(c => `
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem">
+            <span style="width:32px">${c.icon}</span>
+            <span style="width:100px;font-size:0.9rem">${c.name}</span>
+            <div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${Math.floor(Math.random()*80+20)}%;background:${c.color};border-radius:4px"></div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  } else if (tab === 'questions') {
+    const qs = (QUESTIONS.science||[]).slice(0,5);
+    content.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+        <h2 style="font-weight:800;font-size:1.5rem">Manage Questions</h2>
+        <button class="btn btn-primary" onclick="showToast('Question editor opened','📝')">+ Add Question</button>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Question</th><th>Category</th><th>Difficulty</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${qs.map((q,i) => `<tr>
+              <td>${i+1}</td>
+              <td style="max-width:300px">${q.q.slice(0,60)}...</td>
+              <td><span class="chip">Science</span></td>
+              <td><span class="badge badge-warning">${q.diff}</span></td>
+              <td>
+                <button class="btn-secondary" style="padding:4px 8px;font-size:0.8rem;margin-right:4px" onclick="showToast('Edit mode','✏️')">Edit</button>
+                <button class="btn-secondary" style="padding:4px 8px;font-size:0.8rem;color:var(--danger)" onclick="showToast('Question deleted','🗑️')">Delete</button>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } else if (tab === 'categories') {
+    content.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+        <h2 style="font-weight:800;font-size:1.5rem">Manage Categories</h2>
+        <button class="btn btn-primary" onclick="showToast('Category editor opened','📁')">+ Add Category</button>
+      </div>
+      <div class="cat-grid">
+        ${CATEGORIES.map(c => `
+          <div class="cat-card">
+            <span class="cat-icon">${c.icon}</span>
+            <div class="cat-name">${c.name}</div>
+            <div class="flex gap-1 mt-2 justify-between">
+              <button class="btn-secondary" style="padding:4px 8px;font-size:0.75rem" onclick="showToast('Edit ${c.name}','✏️')">Edit</button>
+              <button class="btn-secondary" style="padding:4px 8px;font-size:0.75rem;color:var(--danger)" onclick="showToast('Category hidden','🙈')">Hide</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  } else if (tab === 'users') {
+    const users = ['Priya Sharma','Rahul Verma','Arjun Nair','Meera Patel','Vikram Singh'];
+    content.innerHTML = `
+      <h2 style="font-weight:800;font-size:1.5rem;margin-bottom:1.5rem">Manage Users</h2>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+        <table class="admin-table">
+          <thead><tr><th>User</th><th>Joined</th><th>Quizzes</th><th>Score</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${users.map((u,i) => `<tr>
+              <td><div class="user-cell">
+                <div class="avatar" style="background:hsl(${i*60},70%,55%)">${u.split(' ').map(n=>n[0]).join('')}</div>
+                ${u}
+              </div></td>
+              <td style="color:var(--text3);font-size:0.85rem">Jan 2025</td>
+              <td>${Math.floor(Math.random()*50+10)}</td>
+              <td style="color:var(--primary);font-weight:700">${(Math.floor(Math.random()*3000+2000)).toLocaleString()}</td>
+              <td><span class="badge badge-success">Active</span></td>
+              <td><button class="btn-secondary" style="padding:4px 8px;font-size:0.8rem" onclick="showToast('User details viewed','👁️')">View</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } else if (tab === 'ai') {
+    content.innerHTML = `
+      <h2 style="font-weight:800;font-size:1.5rem;margin-bottom:0.5rem">🤖 AI Question Generator</h2>
+      <p style="color:var(--text3);margin-bottom:1.5rem">Generate quiz questions automatically using Claude AI</p>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;max-width:600px">
+        <div class="form-group">
+          <label class="form-label">Select Category</label>
+          <select class="form-input" id="aiCatSelect2">
+            ${CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Difficulty Level</label>
+          <select class="form-input">
+            <option>Easy</option><option selected>Medium</option><option>Hard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Number of Questions (1-10)</label>
+          <input type="number" class="form-input" value="5" min="1" max="10" id="aiCountAdmin">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Topic Focus (optional)</label>
+          <input type="text" class="form-input" placeholder="e.g. Ancient Rome, Quantum Physics...">
+        </div>
+        <button class="btn btn-primary" onclick="generateAIQuestionsAdmin()">🚀 Generate Questions with AI</button>
+        <div id="aiAdminResults" style="margin-top:1.5rem"></div>
+      </div>`;
+  }
+}
+
+// ========== AI GENERATOR ==========
+function generateAIQuestionsAdmin() {
+  const results = document.getElementById('aiAdminResults');
+  const count = parseInt(document.getElementById('aiCountAdmin').value) || 5;
+  const catEl = document.getElementById('aiCatSelect2');
+  const catId = catEl ? catEl.value : 'science';
+  const cat = CATEGORIES.find(c => c.id === catId);
+
+  results.innerHTML = `<div class="ai-generating">
+    <div class="ai-spinner"></div>
+    <div style="font-weight:600">Generating questions with AI...</div>
+    <div style="color:var(--text3);font-size:0.9rem">Analyzing ${cat ? cat.name : 'category'} knowledge base</div>
+  </div>`;
+
+  // Call Claude API
+  const prompt = `Generate ${count} multiple-choice quiz questions about ${cat ? cat.name : 'general knowledge'}. 
+Return ONLY valid JSON array like this:
+[{"q":"Question text?","opts":["A","B","C","D"],"ans":0,"exp":"Explanation","diff":"Medium","topic":"Topic Name"}]
+Make questions factually accurate, diverse, and educational. ans is 0-based index of correct option.`;
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      messages: [{role: 'user', content: prompt}]
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    const text = data.content.map(b => b.text || '').join('');
+    let generated;
+    try {
+      const jsonMatch = text.match(/\[[\s\S]*\]/);
+      generated = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+    } catch(e) { generated = null; }
+
+    if (generated && generated.length > 0) {
+      results.innerHTML = `<div style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center">
+        <h4 style="font-weight:700">✅ Generated ${generated.length} questions</h4>
+        <button class="btn btn-primary" style="padding:8px 16px;font-size:0.9rem" onclick="showToast('${generated.length} questions added to ${cat ? cat.name : 'category'}!','✅')">Add All to Quiz</button>
+      </div>` + generated.map((q, i) => `
+        <div class="ai-question-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+            <span style="font-weight:700;font-size:0.8rem;color:var(--primary)">Q${i+1} • ${q.topic || 'General'}</span>
+            <span class="badge badge-warning">${q.diff || 'Medium'}</span>
+          </div>
+          <h4>${q.q}</h4>
+          <div class="options">
+            ${(q.opts||[]).map((o,oi) => `<div class="opt ${oi===q.ans?'answer':''}">${oi===q.ans?'✓ ':''}${o}</div>`).join('')}
+          </div>
+          <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text3);padding:6px 10px;background:var(--surface);border-radius:8px">💡 ${q.exp}</div>
+        </div>`).join('');
+    } else {
+      // Fallback to sample questions
+      showFallbackQuestions(results, cat, count);
+    }
+  })
+  .catch(() => showFallbackQuestions(results, cat, count));
+}
+
+function showFallbackQuestions(results, cat, count) {
+  const samples = [
+    {q:`What is a fundamental concept in ${cat ? cat.name : 'this subject'}?`, opts:['Analysis','Synthesis','Evaluation','All of these'], ans:3, exp:`All three processes — analysis, synthesis, and evaluation — are fundamental to understanding ${cat ? cat.name : 'any subject'} deeply.`, diff:'Easy', topic:`${cat ? cat.name : 'General'} Basics`},
+    {q:`Which approach is most effective when studying ${cat ? cat.name : 'general knowledge'}?`, opts:['Rote memorization','Active learning','Passive reading','Skipping difficult parts'], ans:1, exp:`Active learning — engaging with material through practice, discussion, and application — leads to better retention and understanding.`, diff:'Medium', topic:'Learning Methods'},
+    {q:`The study of ${cat ? cat.name : 'general knowledge'} has evolved significantly over time. This is primarily because:`, opts:['It was invented recently','New discoveries expand our understanding','It is a static field','It requires no research'], ans:1, exp:`New discoveries, technologies, and methodologies continually expand and refine our understanding of ${cat ? cat.name : 'any field'}.`, diff:'Medium', topic:'History of the Field'}
+  ].slice(0, Math.min(count, 3));
+
+  results.innerHTML = `<div style="margin-bottom:1rem;padding:0.75rem;background:var(--surface2);border:1px solid var(--border-warning,#FCC419);border-radius:var(--radius-sm);font-size:0.85rem;color:var(--text2)">
+    ⚠️ Using sample questions. Connect to the Anthropic API for AI-generated content.
+  </div>` + `<div style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center">
+    <h4 style="font-weight:700">Sample Questions (${samples.length})</h4>
+    <button class="btn btn-primary" style="padding:8px 16px;font-size:0.9rem" onclick="showToast('${samples.length} questions added!','✅')">Add All</button>
+  </div>` + samples.map((q, i) => `
+    <div class="ai-question-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem">
+        <span style="font-weight:700;font-size:0.8rem;color:var(--primary)">Q${i+1} • ${q.topic}</span>
+        <span class="badge badge-warning">${q.diff}</span>
+      </div>
+      <h4>${q.q}</h4>
+      <div class="options">
+        ${q.opts.map((o,oi) => `<div class="opt ${oi===q.ans?'answer':''}">${oi===q.ans?'✓ ':''}${o}</div>`).join('')}
+      </div>
+      <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text3);padding:6px 10px;background:var(--surface);border-radius:8px">💡 ${q.exp}</div>
+    </div>`).join('');
+}
+
+function fakeLogin() {
+  showToast('Welcome to QuizVerse! 🎉', '✅');
+  showPage('dashboard');
+}
+
+// ========== INIT ==========
+initHome();
+</script>
+</body>
+</html>
